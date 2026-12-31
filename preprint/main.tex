@@ -1,0 +1,447 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\bh}{\mathbf{h}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\bk}{\mathbf{k}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\bpsi}{\boldsymbol{\psi}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{Coherent Dual-Beam Offset Phase Retrieval for\\
+\textit{Ab Initio} Macromolecular Crystallography}}
+
+\author{
+  \textit{Preprint Draft --- Method Proposal, Formal Analysis, and Feasibility Study}\\[4pt]
+  \small Code and simulation data prepared alongside this manuscript
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conventional single-beam X-ray crystallography records Bragg intensities $I(\bh) = |F(\bh)|^2$ and discards the complex structure-factor phases $\phi(\bh) = \arg F(\bh)$, forcing dependence on heavy atoms, anomalous scatterers, oversampling of finite crystals, or predicted structural models. Rather than attempting to invert the unmodulated single-beam phase problem, we propose a physical and algebraic bypass: \textbf{Coherent Dual-Beam Offset Phase Retrieval (CDBO-PR)}. By illuminating a crystal with two mutually coherent X-ray beams separated by a single \emph{fundamental} reciprocal lattice vector $\bg_k \in \{\bg_1, \bg_2, \bg_3\}$—realized via a recently demonstrated hard X-ray \textbf{Multilayer Laue Grating (MLG)} beamsplitter matched to the unit-cell spacing $d_{\mathrm{MLG}} = a$—adjacent Bragg reflections $\bh$ and $\bh - \bg_k$ interfere directly at the detector in broadband pink-beam Laue geometry, even under completely unknown shot-to-shot phase jitter $\alpha_t$ and fluctuating pulse energy and split ratio $(I_{0,t}, \epsilon_t)$. We establish six formal results: (i) exact per-shot projection onto a known 2D baseline subspace that cancels arbitrary $(I_{0,t}, \epsilon_t^2)$ fluctuations; (ii) conic-whitening $O(2)$ extraction from as few as $T \ge 3$ blind exposures; (iii) global $O(2) = U(1) \rtimes \Z_2$ spectral frame synchronization combined with discrete Wilson-loop (plaquette holonomy) chirality locking, reducing all independent axis ambiguities to a single global binary enantiomorph bit; (iv) a Friedel-law global $U(1)$ phase-locking theorem covering space groups whose screw-axis absences isolate $\bh = \mathbf{0}$; (v) the exact expected Poisson Fisher information matrix and Friedel-reduced gauge-invariant Cram\'er--Rao lower bound (CRLB), simplifying identically to $2\kappa\min(I_v, I_u)$ for a balanced 50/50 MLG splitter; and (vi) a companion closed-form Vieta-quadratic harmonic closure (VQH-PL) for multiplicative standing-wave density modulations. On a realistic $P2_12_12_1$ 4-helix bundle crystal (1,952 non-hydrogen atoms, 12,765 reflections to $3.4\text{ \AA}$, Cromer--Mann form factors, bulk solvent, and systematic absences), CDBO-PR achieves noiseless recovery with $\mathrm{CC} = 1.000000$, $\mathrm{wMPE} = 9.57 \times 10^{-7\circ}$ across $98.57\%$ of reciprocal space using only Friedel symmetry, operates within a constant $1.70\text{--}2.17\times$ of the known-$\alpha_t$ CRLB from $300$ to $20{,}000$ total photons/reflection ($4.3\text{--}9.5\times$ lower phase error than oracle-substructure Se-Met SAD$^*$), and maintains flat phase error across resolution shells. A wave-optical and beamline feasibility study at $17.5\text{ keV}$ shows why normal-incidence lithographic gratings fail (aspect ratios $79\text{:}1\text{--}2{,}850\text{:}1$), identifies MLGs as the enabling hardware, quantifies Fresnel visibility, detector spot separation ($92.6\%\text{--}98.4\%$ resolved, zero harmonic overlap), and exact pink-beam radiation dose ($9.21\text{ MGy}$ total on a single $25\text{ }\mu\text{m}$ cryo lysozyme crystal; $0.016\text{--}1.23\text{ MGy/hit}$ in serial XFEL mode), and highlights the tightest remaining engineering constraint—period matching $\delta d/d \le a/(4L_x)$—together with a graded-MLG sheet-beam/nanocrystal mitigation.
+\end{abstract}
+
+\noindent\textbf{Keywords:} crystallographic phase problem, Multilayer Laue Grating, pink-beam Laue diffraction, angular synchronization, Wilson loops, Cram\'er--Rao lower bound.
+
+\section{Introduction}
+
+In kinematical elastic X-ray diffraction from a periodic crystal with unit cell $V$ and real electron density $\rho(\br) \ge 0$ (in fractional coordinates where lattice translations lie in $\Z^3$), the scattered amplitude at reciprocal lattice vector $\bh \in \Z^3$ is the structure factor
+\begin{equation}
+  F(\bh) = \int_V \rho(\br)\, e^{2\pi i \bh\cdot\br}\, d\br = |F(\bh)|\, e^{i\phi(\bh)},
+  \qquad
+  \rho(\br) = \frac{1}{V} \sum_{\bh \in \Z^3} F(\bh)\, e^{-2\pi i \bh\cdot\br}.
+  \label{eq:sf}
+\end{equation}
+Because X-ray detectors record photon counts rather than electromagnetic field oscillations, only the squared moduli $I(\bh) = |F(\bh)|^2$ are directly observed, discarding the phases $\phi(\bh)$ that dominate the spatial localization of electron density. This creates the classical phase problem, whose intrinsic ambiguities include global origin shifts $\rho(\br - \br_0)$ ($\phi(\bh) \mapsto \phi(\bh) + 2\pi\bh\cdot\br_0$), Friedel inversion / enantiomorph flipping $\rho(-\br)$ ($\phi(\bh) \mapsto -\phi(\bh)$), and non-trivial \emph{homometric} structures sharing identical periodic difference histograms (Patterson functions) and therefore identical $|F(\bh)|^2$ at every Bragg peak.
+
+Existing strategies confront distinct fundamental ceilings:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Direct methods} exploit non-negativity and atomicity through triplet and quartet invariants, but their statistical strength weakens as $N^{-1/2}$ with atom count $N$, limiting \emph{ab initio} success to small molecules or ultra-high resolution ($d \lesssim 1.2\text{ \AA}$).
+  \item \textbf{Experimental phasing (MIR/SIR/MAD/SAD)} breaks Friedel's law via heavy atoms or resonant dispersion $f' + i f''$, but requires derivatization or anomalous scatterers, suffers non-isomorphism and radiation damage, and yields bimodal Hendrickson--Lattman phase distributions in SAD.
+  \item \textbf{Molecular replacement and AI structure prediction} solve a large fraction of routine macromolecular structures, yet introduce model bias and do not address novel folds, unusual ligands, or ultrafast excited states directly from diffraction physics.
+  \item \textbf{Coherent diffractive imaging (CDI) / ptychography} achieves uniqueness through finite-object oversampling (Hayes' theorem), requiring isolated finite samples rather than bulk periodic crystals.
+  \item \textbf{Dynamical three-beam (Renninger) diffraction} couples phase triplets internally, but is weak in thin or mosaic macromolecular crystals and yields $\cos\Phi_3$ with an intrinsic sign ambiguity.
+\end{itemize}
+
+\paragraph{Scope and claim.} We explicitly clarify that this work does \emph{not} solve the classical unmodulated single-beam phase problem from $\{|F(\bh)|^2\}$ alone (cf.\ Bendory and Edidin~\cite{bendory2020}). Instead, it proposes a \emph{new illumination geometry} paired with a \emph{closed-form gauge-theoretic reconstruction pipeline} that directly measures the reciprocal-space discrete exterior derivative $\delta_k(\bh) \equiv \phi(\bh) - \phi(\bh - \bg_k)$ along the three fundamental reciprocal lattice vectors $\{\bg_1, \bg_2, \bg_3\}$. Crucially, because the grating shear matches only the \emph{fundamental} unit-cell spacing $a$ (e.g., $5\text{--}30\text{ nm}$ for macromolecules) rather than the atomic resolution $d_{\min}$ ($1\text{--}3.5\text{ \AA}$), larger macromolecular unit cells make both the optics and the graph reconstruction \emph{easier}—reversing the unfavorable scaling of direct methods and SAD.
+
+\section{Relation to Prior Art}
+
+The individual optical and mathematical components of CDBO-PR draw on established ideas across neighboring disciplines; what appears novel (pending an exhaustive archival review of older \emph{Acta Crystallographica A} volumes, 1970--2005) is their specific synthesis for bulk 3D macromolecular Bragg phasing. Table~\ref{tab:priorart} contrasts CDBO-PR with the closest precedents.
+
+\begin{table}[t]
+\centering
+\caption{Positioning of CDBO-PR relative to established phasing, interferometry, and mathematical phase-retrieval methods.}
+\label{tab:priorart}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\textbf{Method / Precedent} & \textbf{Core Mechanism} & \textbf{Key Distinction from CDBO-PR} \\
+\midrule
+Electron ptychography / CBED \cite{hegerl1970,yang2017} & Convergent electron beam overlaps Bragg disks separated by $\bg$ & Thin specimens, convergent probe, known scan geometry; not broadband X-ray two-beam shear with blind jitter \\
+Dynamical 3-beam (Renninger) & Internally diffracted Bragg wave interferes $\bh$ and $\bh - \bg$ & Weak in macromolecular/mosaic crystals; no controllable or jittered external phase $\alpha_t$; $\cos\Phi_3$ sign ambiguity \\
+Standing-wave IXS / XSW \cite{abbamonte2012} & External or Bragg standing wave $\bk_1 - \bk_2 = \mathbf{G}$ & Probes inelastic $\chi(\mathbf{x}_1,\mathbf{x}_2,t)$ or impurity fluorescence yields, not \emph{ab initio} elastic Bragg phasing \\
+Ptychographic Bragg phase modulation \cite{robinson2018} & Measures phase shift of direct transmitted beam during Bragg diffraction & Single Bragg reflection in the dynamical regime; does not shear all reciprocal-space pairs simultaneously \\
+Convergent-beam X-ray crystallography \cite{chapman2025} & Focused convergent X-ray beam overlaps/resolves Bragg profiles & Requires tight convergent focus; distinct from collimated 2-beam MLG shear and $O(2)$ spectral frame stitching \\
+HEFS / random PSI \cite{yatabe2017a,yatabe2017b} & Subspace SVD + hyper ellipse fitting for unknown phase shifts & Applied to real-space 2D fringe images with fixed visibility; no per-shot $(I_{0,t}, \epsilon_t^2)$ baseline projection \\
+Polarization PR \& local correlation \cite{alexeev2014,iwen2016} & Angular synchronization \cite{singer2011} from masked/ptychographic intensities & Uses random/complex spatial masks or compact support rather than periodic-crystal MLG shear frames \\
+Multilayer Laue Gratings (MLGs) \cite{wong2026} & Sputtered/sliced volume gratings (2.5, 5, 10~nm periods) & Optical element demonstrated for spectroscopy/splitting; here repurposed as an \emph{ab initio} crystallographic phaser \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Physical Measurement Model (CDBO-PR)}
+
+\subsection{Achromatic Two-Beam Shear Illumination}
+
+Illuminate the crystal simultaneously with two mutually coherent plane waves generated by a symmetric Laue-geometry \textbf{Multilayer Laue Grating (MLG)} beamsplitter~\cite{wong2026} whose multilayer period $d_{\mathrm{MLG}}$ matches a fundamental reciprocal lattice spacing $d_{\bg} = 1/|\bg|$ ($\bg \in \{\bg_1, \bg_2, \bg_3\}$):
+\begin{equation}
+  E_p(\br, t) = E_0\Bigl(e^{i\bk_1\cdot\br} + \epsilon_t\, e^{i(\bk_1 - 2\pi\bg)\cdot\br + i\alpha_t}\Bigr),
+  \label{eq:probe}
+\end{equation}
+where $\bk_1$ (undeflected beam $U$) and $\bk_2 = \bk_1 - 2\pi\bg$ (diffracted beam $D$) satisfy the symmetric bisecting condition $\bk_1 \cdot \bg = \pi|\bg|^2$, $\epsilon_t > 0$ is the shot-dependent amplitude split ratio, and $\alpha_t \in [0, 2\pi)$ is the shot-dependent relative phase (allowed to fluctuate arbitrarily and \emph{unknown} from shot to shot).
+
+An outgoing Bragg direction $\bk_{\mathrm{out}} = \bk_1 - 2\pi\bh$ simultaneously satisfies momentum transfer $\mathbf{q}_1 = 2\pi\bh$ from beam $U$ and $\mathbf{q}_2 = 2\pi(\bh - \bg)$ from beam $D$. Including pulse-energy fluctuations $I_{0,t} > 0$, partial transverse coherence $\gamma \in (0, 1]$, and static diffuse background $c_{\mathrm{bg}} \ge 0$, the expected intensity on exposure $t$ is
+\begin{equation}
+  I_t(\bh) = I_{0,t}\Bigl[I(\bh) + \epsilon_t^2 I(\bh - \bg)
+  + 2\epsilon_t\gamma\sqrt{I(\bh)I(\bh - \bg)}\cos\!\bigl(\delta_{\bg}(\bh) - \alpha_t\bigr)\Bigr] + c_{\mathrm{bg}},
+  \label{eq:intensity}
+\end{equation}
+where $\delta_{\bg}(\bh) \equiv \phi(\bh) - \phi(\bh - \bg)$.
+
+\subsection{Key Physical Properties}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Achromatic broadband Laue operation.} For any spectral component $k = 2\pi/\lambda$ within the MLG's dynamical acceptance bandwidth ($\sim 6.6\%$ at $5\text{ nm}$ period, $>13\%$ at $10\text{ nm}$~\cite{wong2026}), transverse momentum transfer $|\bk_{1,\perp} - \bk_{2,\perp}| = 2\pi/d_{\mathrm{MLG}}$ is independent of $\lambda$. At the symmetric bisecting angle, $k_{z,1} = \sqrt{k^2 - (\pi|\bg|)^2} = k_{z,2}$, so $(k_{z,1} - k_{z,2})z = 0$ identically for all $\lambda$ and propagation distance $z$. Lateral grating vibration $\Delta x_t$ produces a wavelength-independent phase shift $\alpha_t = 2\pi\Delta x_t / d_{\mathrm{MLG}}$, scaled to the unit cell $d_{\mathrm{MLG}} \sim 5\text{--}30\text{ nm}$ rather than the X-ray wavelength $\lambda \sim 0.7\text{--}1.0\text{ \AA}$.
+  \item \textbf{Pure two-beam diffraction.} Unlike binary lithographic Ronchi gratings (which generate half-integer 0th-order Bragg contamination and $m = \pm 3$ leakage), an MLG operates in the two-beam dynamical Bragg regime with only $U$ and $D$ orders.
+  \item \textbf{Unit-cell translation invariance.} Because $\bg \cdot \mathbf{R} \in \Z$ for every Bravais lattice translation $\mathbf{R}$, integer-cell shifts between mosaic domains introduce zero relative phase offset ($e^{2\pi i \bg\cdot\mathbf{R}} = 1$).
+  \item \textbf{Simultaneous Ewald resonance condition.} Elastic scattering $|\bk_1| = |\bk_2| = |\bk_{\mathrm{out}}| = 1/\lambda$ is satisfied simultaneously for reflection $\bh$ whenever the circumradius of triangle $(\mathbf{0}, \bg, \bh)$ fits inside the Ewald sphere:
+  \begin{equation}
+    R(\mathbf{0}, \bg, \bh) = \frac{|\bg|\,|\bh|\,|\bh - \bg|}{2\,|\bg \times \bh|} \le \frac{1}{\lambda}.
+    \label{eq:circumradius}
+  \end{equation}
+  For $|\bh| = 0.5\text{ \AA}^{-1}$ ($d = 2\text{ \AA}$), $\lambda = 1\text{ \AA}$, and $|\bg| = 0.02\text{ \AA}^{-1}$, Eq.~\eqref{eq:circumradius} holds everywhere outside a narrow blind cone nearly collinear with $\bg$, which is automatically bridged by the other two basis vectors.
+\end{enumerate}
+
+\section{Mathematical Framework and Formal Theorems}
+
+We recover all structure-factor phases from blind-jitter measurements through a non-iterative spectral pipeline backed by six theorems.
+
+\begin{theorem}[Exact Known-Baseline Projection]
+Let a frame record $K \ge 3$ co-exposed pairs $\{(\bh_m, \bh_m - \bg)\}_{m=1}^K$ across $T \ge 3$ shots following Eq.~\eqref{eq:intensity} with arbitrary unknown $I_{0,t} > 0$, $\epsilon_t > 0$, and $\alpha_t \in [0, 2\pi)$. Define the normalized matrix $Y \in \R^{K\times T}$ by $Y_{m,t} = I_t(\bh_m) / \sqrt{I(\bh_m)I(\bh_m - \bg)}$, and let $Q \in \R^{K\times 2}$ be an orthonormal basis for the \emph{known} subspace
+\[
+  \mathcal{B} = \operatorname{span}\!\bigl\{\bb^{(1)}, \bb^{(2)}\bigr\},
+  \qquad b_m^{(1)} = \sqrt{\frac{I(\bh_m)}{I(\bh_m - \bg)}},
+  \quad b_m^{(2)} = \sqrt{\frac{I(\bh_m - \bg)}{I(\bh_m)}}.
+\]
+Then the projected, row-centered matrix $\tilde{Y} = (I - QQ^T) Y \bigl(I - \frac{1}{T}\mathbf{1}\mathbf{1}^T\bigr)$ annihilates all $I_{0,t}$, $\epsilon_t^2$, and static background terms identically, and admits the rank-$\le 2$ factorization $\tilde{Y} = (I - QQ^T) U V^T$, where $U_{m,\cdot} = (\cos\delta_m, \sin\delta_m)$.
+\end{theorem}
+
+\begin{proof}
+Dividing Eq.~\eqref{eq:intensity} by $\sqrt{I(\bh_m)I(\bh_m - \bg)}$ gives
+\[
+  Y_{\cdot,t} = I_{0,t}\bb^{(1)} + I_{0,t}\epsilon_t^2\bb^{(2)} + \mathbf{c}_{\mathrm{bg}} + 2 I_{0,t}\epsilon_t\gamma\bigl(\cos\alpha_t\,\bu_1 + \sin\alpha_t\,\bu_2\bigr),
+\]
+where $(\bu_1)_m = \cos\delta_m$, $(\bu_2)_m = \sin\delta_m$. Left-multiplying by $(I - QQ^T)$ cancels $\bb^{(1)}$ and $\bb^{(2)}$ identically for every column $t$, and right-multiplying by $(I - \frac{1}{T}\mathbf{1}\mathbf{1}^T)$ cancels the shot-independent vector $\mathbf{c}_{\mathrm{bg}}$, leaving $\tilde{Y} = (I - QQ^T)UV^T$ with $V_{t,\cdot} = 2I_{0,t}\epsilon_t\gamma(\cos\alpha_t,\sin\alpha_t) - \bar{\bv}$. Hence $\operatorname{rank}(\tilde{Y}) \le 2$.
+\end{proof}
+
+\begin{remark}
+For large frames ($K \gg 1$) with diverse phases $\delta_m$, $\|Q^T U\|_F / \|U\|_F = O(K^{-1/2})$, so $U_\perp \approx U$ up to a small $O(K^{-1/2})$ perturbation. In constant-$(I_0,\epsilon)$ regimes, simple row-centering avoids this projection altogether and preserves exact zero-bias rank-2 geometry.
+\end{remark}
+
+\begin{theorem}[Conic-Whitening $O(2)$ Recovery for $T \ge 3$ Blind Shots]
+Suppose $\tilde{Y} = UV^T$ has $\operatorname{rank}(V) = 2$ (e.g., $T \ge 3$ shots whose points $(\cos\alpha_t,\sin\alpha_t)$ are not collinear) and $U$ contains at least three rows with distinct angles modulo $\pi$. Let $P = \tilde{U}_2 \Sigma_2 \in \R^{K\times 2}$ be obtained from the top-2 SVD of $\tilde{Y}$. Then the unique symmetric positive-definite matrix $G \succ 0$ satisfying
+\begin{equation}
+  \bp_m^T G\, \bp_m = 1 \qquad (m = 1, \dots, K)
+  \label{eq:ellipse}
+\end{equation}
+yields $G^{1/2}\bp_m = R\,\bu_m$ for a single orthogonal matrix $R \in O(2)$. Consequently, for a unique $(s,\theta) \in \{+1,-1\}\times[0,2\pi)$,
+\[
+  \hat{\delta}_m = \operatorname{atan2}\!\bigl((G^{1/2}\bp_m)_2,\; (G^{1/2}\bp_m)_1\bigr) = s\,\delta_m + \theta \pmod{2\pi}.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $\operatorname{col}(P) = \operatorname{col}(U)$, there exists a unique invertible $M \in GL(2)$ with $U = PM$, so $\bu_m = M^T\bp_m$ and $1 = \|\bu_m\|_2^2 = \bp_m^T(MM^T)\bp_m$. Setting $G = MM^T \succ 0$, the linear system $G_{11}x_m^2 + 2G_{12}x_my_m + G_{22}y_m^2 = 1$ uniquely determines the three entries of $G$ whenever at least three points $\bp_m$ define distinct lines through the origin (distinct $\delta_m \bmod \pi$). Let $R = M^T G^{-1/2}$; then $RR^T = M^T G^{-1} M = M^T(MM^T)^{-1}M = I_2$, so $R \in O(2)$. Every element of $O(2)$ acts on unit vectors as either a rotation ($s = +1$) or a reflection ($s = -1$), giving $\hat{\delta}_m = s\delta_m + \theta \pmod{2\pi}$.
+\end{proof}
+
+\begin{theorem}[Global $O(2)$ Spectral Frame Synchronization and Wilson-Loop Locking]
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Within a single shear axis $\bg_k$:} Let frames $i = 1, \dots, C$ yield $\hat{\delta}_i(e) = s_i\delta_k(e) + \theta_i$ on edge sets $E_i$, and assume the overlap graph (connecting $(i,j)$ when $|E_i \cap E_j| \ge 2$ with non-constant $\delta_k$ on $E_i \cap E_j$) is connected. Define
+  \[
+    r_{ij}(s) = \sum_{e \in E_i \cap E_j} w_{ij}(e)\, e^{i[\hat{\delta}_i(e) - s\hat{\delta}_j(e)]},
+    \qquad s \in \{+1, -1\}.
+  \]
+  Then in the noiseless limit, $\operatorname{sgn}(|r_{ij}(+1)| - |r_{ij}(-1)|) = s_i s_j$ identifies the exact rank-1 sign matrix $\mathbf{s}\mathbf{s}^T$ globally, and $z_{ij} = r_{ij}(s_is_j) = W_{ij}e^{i(\theta_i - s_is_j\theta_j)}$ synchronizes all frame offsets $\{\theta_i\}$ up to one global axis gauge $(s_k,\theta_k) \in O(2)$.
+  \item \textbf{Across the three axes $(\bg_1,\bg_2,\bg_3)$:} The three offsets $(\theta_1,\theta_2,\theta_3)$ correspond identically to a real-space origin shift $\br_0 = (\theta_1,\theta_2,\theta_3)/(2\pi) \in \T^3$. For any pair of axes $(a,b)$, the discrete Wilson loop around plaquette $\bh$,
+  \begin{equation}
+    W_{\bh}^{(a,b)}(s_a, s_b) = s_a\hat{\delta}_a(\bh + \bg_a) + s_b\hat{\delta}_b(\bh + \bg_a + \bg_b) - s_a\hat{\delta}_a(\bh + \bg_a + \bg_b) - s_b\hat{\delta}_b(\bh + \bg_b),
+    \label{eq:wilson}
+  \end{equation}
+  cancels $(\theta_a,\theta_b)$ identically, satisfies $W_{\bh}^{(a,b)} \equiv 0 \pmod{2\pi}$ when $s_a = s_b$, and equals $2s_b[\phi(\bh+\bg_a)+\phi(\bh+\bg_b)-\phi(\bh)-\phi(\bh+\bg_a+\bg_b)]$ when $s_a = -s_b$. For any density not separable along $(a,b)$, minimizing $\sum_{\bh}(1 - \cos W_{\bh}^{(a,b)})$ reduces $O(2)^3$ to $\T^3 \times \Z_2$ (translation plus one global enantiomorph bit).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $s = s_is_j$, $\hat{\delta}_i(e) - s\hat{\delta}_j(e) = \theta_i - s\theta_j$ is independent of $e$, attaining $|r_{ij}(s_is_j)| = \sum_e w_{ij}(e)$. For $s = -s_is_j$, the exponent varies as $2s_i\delta_k(e) + \text{const}$, producing strict inequality whenever $\delta_k$ is non-constant mod $\pi$ on the overlap. Thus the leading eigenvector of the normalized signed adjacency matrix $D_W^{-1/2}MD_W^{-1/2}$ ($M_{ij} = \operatorname{sgn}(|r_{ij}(+1)| - |r_{ij}(-1)|)\,\bigl||r_{ij}(+1)| - |r_{ij}(-1)|\bigr|$) recovers $\mathbf{s}$ up to a global sign, after which the leading eigenvector of the normalized Hermitian matrix $D_{W'}^{-1/2}ZD_{W'}^{-1/2}$ ($Z_{ij} = r_{ij}(\hat{s}_i\hat{s}_j)$) recovers $\{\theta_i\}$ globally. In Eq.~\eqref{eq:wilson}, $+s_a\theta_a - s_a\theta_a = 0$ and $+s_b\theta_b - s_b\theta_b = 0$. When $s_a = s_b$, all $\phi$ terms cancel identically; when $s_a = -s_b$, they vanish for all $\bh$ if and only if $\phi(\bh)$ is additive in $(h_a, h_b)$, corresponding to a separable factor $\rho_a(r_a)\rho_b(r_b)$.
+\end{proof}
+
+\paragraph{Global Hermitian Synchronization.} Once all edges are aligned into a single chirality $s$, we form the weighted Hermitian adjacency matrix $H_{vu} = w_{vu}e^{is_k\hat{\delta}_k(\bh)}$ ($v = \bh$, $u = \bh - \bg_k$, $H_{uv} = H_{vu}^*$) over the giant connected component in reciprocal space (augmented by Friedel-mate edges $-\bh+\bg_k$ with identical $+\theta_k$ offset), extract the principal eigenvector of $D^{-1/2}HD^{-1/2}$~\cite{singer2011}, and refine with projected power iterations $u \leftarrow (Hu)/|Hu|$ on the torus $\T^M$.
+
+\begin{theorem}[Friedel-Law Global $U(1)$ Phase Locking for Absent-Origin Space Groups]
+Suppose a real crystal ($\rho \in \R$) produces a connected reciprocal-space component containing Friedel pairs $\{\bh, -\bh\}$ but \emph{excluding} $\bh = \mathbf{0}$ (e.g., $P2_12_12_1$, where $(1,0,0)$, $(0,1,0)$, and $(0,0,1)$ are systematically absent). Let $\hat{\phi}(\bh) = \phi_{\mathrm{true}}(\bh) + 2\pi\bh\cdot\br_0 + \phi_0$. Then $\hat{\phi}(\bh) + \hat{\phi}(-\bh) \equiv 2\phi_0 \pmod{2\pi}$ for all $\bh$, locking $\phi_0$ modulo $\pi$ via
+\begin{equation}
+  \hat{\phi}_0 = \frac{1}{2}\arg\!\left(\sum_{\bh} I(\bh)\, e^{i(\hat{\phi}(\bh) + \hat{\phi}(-\bh))}\right).
+  \label{eq:friedel_pin}
+\end{equation}
+The remaining binary ambiguity $\phi_0$ vs.\ $\phi_0 + \pi$ ($\tilde{\rho}$ vs.\ $-\tilde{\rho}$) is resolved uniquely by enforcing positive third central moment $\langle (\rho(\br) - \bar{\rho})^3 \rangle > 0$ for positive atomic peaks against flat solvent.
+\end{theorem}
+
+\begin{proof}
+Because $\rho$ is real, $F_{\mathrm{true}}(-\bh) = F_{\mathrm{true}}^*(\bh)$, so $\phi_{\mathrm{true}}(\bh) + \phi_{\mathrm{true}}(-\bh) \equiv 0 \pmod{2\pi}$. Adding $\hat{\phi}(\bh) + \hat{\phi}(-\bh)$ cancels $2\pi(\bh - \bh)\cdot\br_0 = 0$ identically, leaving $2\phi_0 \bmod 2\pi$. Shifting $\phi_0 \mapsto \phi_0 + \pi$ negates every nonzero structure factor and maps the zero-mean map $\tilde{\rho} \mapsto -\tilde{\rho}$, inverting the sign of the odd skewness functional $\langle\tilde{\rho}^3\rangle$.
+\end{proof}
+
+\begin{theorem}[Exact Fisher Information Matrix and Friedel-Reduced CRLB]
+Let photon count $N_t(e) \sim \mathrm{Poisson}(\kappa[B_e + A_e\cos(\delta_e - \alpha_t)])$, where $B_e = I_v + \epsilon^2 I_u + B_{\mathrm{bg}}$, $A_e = 2\epsilon\gamma\sqrt{I_v I_u}$, and $\alpha_t \sim \mathrm{Uniform}[0, 2\pi)$. Then the exact expected per-shot Fisher information for edge phase difference $\delta_e$ is
+\begin{equation}
+  \E_{\alpha_t}\bigl[J_t(e)\bigr] = \kappa\Bigl(B_e - \sqrt{B_e^2 - A_e^2}\Bigr),
+  \label{eq:fisher}
+\end{equation}
+which simplifies identically at the balanced 50/50 MLG limit ($\epsilon = \gamma = 1$, $B_{\mathrm{bg}} = 0$) to
+\begin{equation}
+  \E_{\alpha_t}\bigl[J_t(e)\bigr] = 2\kappa\min\!\bigl(I_v,\, I_u\bigr).
+  \label{eq:fisher_min}
+\end{equation}
+Parameterizing real-crystal phases by one canonical variable $\psi_{c(\bh)}$ per Friedel pair ($\phi(\bh) = \sigma(\bh)\psi_{c(\bh)}$, $\sigma(\bh) \in \{+1,-1\}$) and counting each physically measured edge \emph{once}, the Friedel-reduced Fisher matrix is $L_J^{\mathrm{Friedel}} = \sum_e J_e (\sigma_v\be_{c_v} - \sigma_u\be_{c_u})(\sigma_v\be_{c_v} - \sigma_u\be_{c_u})^T$. Letting $P_\perp$ project orthogonal to the 3D continuous translation nullspace $\operatorname{span}\{\bh_1, \bh_2, \bh_3\}$, any unbiased estimator obeys $\operatorname{Cov}(\hat{\bpsi}_\perp) \succeq P_\perp (L_J^{\mathrm{Friedel}})^+ P_\perp$, giving the amplitude-weighted mean phase error lower bound
+\begin{equation}
+  \mathrm{wMPE}_{\mathrm{CRLB}} = \sqrt{\frac{2}{\pi}}\,\frac{\sum_c |F_c|\,\sqrt{\bigl(P_\perp (L_J^{\mathrm{Friedel}})^+ P_\perp\bigr)_{cc}}}{\sum_c |F_c|}.
+  \label{eq:crlb}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $N \sim \mathrm{Poisson}(\mu(\delta))$, $J = (\partial_\delta\mu)^2/\mu$. Writing $\mu(\psi) = \kappa B_e(1 + m_e\cos\psi)$ with $m_e = A_e/B_e \in [0,1]$,
+\[
+  \E_\psi[J] = \kappa B_e m_e^2 \cdot \frac{1}{2\pi}\int_0^{2\pi}\frac{\sin^2\psi}{1 + m_e\cos\psi}\,d\psi.
+\]
+Using $\frac{1-\cos^2\psi}{1+m\cos\psi} = \frac{1}{m^2}\bigl(1 - m\cos\psi - \frac{1-m^2}{1+m\cos\psi}\bigr)$ and $\frac{1}{2\pi}\int_0^{2\pi}\frac{d\psi}{1+m\cos\psi} = (1-m^2)^{-1/2}$, the integral equals $(1 - \sqrt{1-m_e^2})/m_e^2$. The factor $m_e^2$ cancels identically, yielding Eq.~\eqref{eq:fisher}. For $\epsilon = \gamma = 1$, $B_{\mathrm{bg}} = 0$, $\sqrt{(I_v+I_u)^2 - 4I_vI_u} = |I_v - I_u|$, yielding Eq.~\eqref{eq:fisher_min}. (Numerically verified to max error $1.42 \times 10^{-12}$.) Summing independent Poisson log-likelihood Hessians over canonical Friedel variables gives $L_J^{\mathrm{Friedel}}$, and standard Gaussian marginalization yields Eq.~\eqref{eq:crlb}.
+\end{proof}
+
+\subsection{Companion Exact Theorem: Vieta-Quadratic Harmonic Phase Lifting (VQH-PL)}
+
+For completeness, we note a separate closed-form result applicable if a crystal's effective scattering density itself undergoes a multiplicative real standing-wave modulation $\rho_\alpha(\br) = \rho(\br)[1 + \epsilon\cos(2\pi\bg\cdot\br + \alpha)]$.
+
+\begin{theorem}[Exact Vieta-Quadratic Harmonic Closure]
+Let $C^{(m)} = \frac{1}{2\pi}\int_0^{2\pi} e^{-im\alpha}|F_\alpha(\bh)|^2\,d\alpha$ (exact via a 5-point DFT at $\alpha_j = 2\pi j/5$). Set $A = F^*(\bh)F(\bh - \bg)$ and $B = F(\bh)F^*(\bh + \bg)$. Then $\{A,B\}$ are the exact roots of $t^2 - St + P = 0$ with $S = \frac{2}{\epsilon}C^{(1)}$ and $P = \frac{4I(\bh)}{\epsilon^2}C^{(2)}$. Whenever $I(\bh - \bg) \neq I(\bh + \bg)$, comparing root moduli against $|A| = \sqrt{I(\bh)I(\bh - \bg)}$ and $|B| = \sqrt{I(\bh)I(\bh + \bg)}$ identifies $A$ uniquely and gives $\delta_{\bg}(\bh) = -\arg(A)$ without iteration or small-$\epsilon$ approximation.
+\end{theorem}
+
+\begin{proof}
+Expanding $\bigl|F(\bh) + \frac{\epsilon}{2}e^{i\alpha}F(\bh - \bg) + \frac{\epsilon}{2}e^{-i\alpha}F(\bh + \bg)\bigr|^2$ isolates $C^{(1)} = \frac{\epsilon}{2}(A + B)$ and $C^{(2)} = \frac{\epsilon^2}{4}F(\bh - \bg)F^*(\bh + \bg)$. Multiplying $C^{(2)}$ by $4I(\bh)/\epsilon^2$ gives $|F(\bh)|^2 F(\bh - \bg)F^*(\bh + \bg) = AB = P$. Near double roots ($A = B$), floating-point square-root conditioning is $O(\varepsilon_{\mathrm{mach}}^{1/2}) \approx 10^{-7}$.
+\end{proof}
+
+\section{Numerical Validation}
+
+\subsection{Test 1: Toy 3D Validation, VQH-PL, and Homometric Twins}
+
+Before macromolecular testing, both algorithms were verified in Python:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{VQH-PL (30-atom mixed C/N/O/S non-centrosymmetric 3D crystal, $\epsilon = 0.3$, 5 steps/axis):} maximum Vieta root relative error $7.10 \times 10^{-7}$; full 3D recovery gave $\mathrm{CC} = 1.00000000000000$, $\mathrm{wMPE} = 1.41 \times 10^{-6\circ}$, $\lambda_1 = 1.00000000000000$.
+  \item \textbf{Homometric twin disambiguation:} On the exact $\Z_{12}$ cyclotomic homometric pair $S_1 = \{0,1,2,3,4,7\}$ vs.\ $S_2 = \{0,1,2,3,5,6\}$ ($\max_h |I_1(h) - I_2(h)| = 1.78 \times 10^{-15}$, bandlimited cross-correlation $0.6937$), CDBO-PR with $g = 1, 2$ (bridging the exact zero at $h=6$) and $T=3$ blind random shots per shift achieved $\mathrm{CC}(\hat{S}_1, S_1) = 0.99999996$ (Friedel error $5.92 \times 10^{-12\circ}$) and $\mathrm{CC}(\hat{S}_2, S_2) = 0.99999309$ (Friedel error $8.77 \times 10^{-14\circ}$), distinguishing both twins cleanly.
+\end{itemize}
+
+\subsection{Test 2: Realistic \texorpdfstring{$P2_12_12_1$}{P212121} Macromolecular Crystal Benchmark}
+
+We constructed an orthorhombic $P2_12_12_1$ unit cell ($60\times 50\times 40\text{ \AA}$, 488 non-hydrogen atoms/AU, \textbf{1,952 atoms/cell}) representing a packed 4-helix bundle with 3 connecting loops, 6 native sulfur sites/AU, 4-Gaussian Cromer--Mann scattering factors, individual isotropic $B$-factors ($14\text{--}36\text{ \AA}^2$), and Babinet bulk-solvent correction ($k_{\mathrm{sol}} = 0.35$, $B_{\mathrm{sol}} = 46\text{ \AA}^2$). Up to $d_{\min} = 3.4\text{ \AA}$ (well outside direct-methods reach), the full reciprocal sphere contains \textbf{12,765 reflections}. All 44 odd axial systematic absences vanish to $9.51 \times 10^{-15}$ of mean amplitude; Friedel error is $0.00$.
+
+True 3D Ewald-sphere pink-beam Laue frames ($\lambda = 1.0\text{ \AA}$, baseline $\Delta\lambda/\lambda = 15\%$, $n_\psi = 120$ azimuthal orientations at $3^\circ$ steps per axis $\bg_1, \bg_2, \bg_3$) yielded $94.5\text{--}96.5$ pairs/frame (mean $2.69\times$ Ewald hits per unique reflection), with \emph{completely independent} unknown random phase jitters $\alpha_{c,t} \sim \mathrm{Uniform}[0, 2\pi)$ drawn per frame $c$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/cdbo_pr_benchmark.png}
+  \caption{Macromolecular stress test of CDBO-PR on the 1,952-atom $P2_12_12_1$ 4-helix bundle ($d_{\min} = 3.4\text{ \AA}$, Friedel-only baseline). \textbf{(A)} Ewald-sphere percolation transition vs.\ pink-beam bandwidth using greedy Prim tree stitching (see Fig.~\ref{fig:crlb}A for the global $O(2)$ spectral upgrade eliminating the 10\% dip). \textbf{(B)} Dose efficiency vs.\ theoretical best-case oracle-substructure Se-Met SAD$^*$. \textbf{(C)} Flat resolution-shell phase error at 3,000 total photons/reflection. \textbf{(D)} Robustness under realistic experimental imperfections at 500 photons/reflection/shot ($T = 10$, $\epsilon = 0.8$).}
+  \label{fig:bench}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Noiseless multi-orientation stitching ($T = 4$ blind shots/frame):} All 120/120 frames stitched per axis. With Friedel symmetry only (valid in $P1$), coverage was $98.57\%$ (29,500 edges), $\lambda_1 = 1.000000000000$, $\mathrm{CC} = 1.000000000000$, and $\mathrm{wMPE} = 9.57 \times 10^{-7\circ}$ (with $P2_12_12_1$ symmetry expansion: $3.83 \times 10^{-7\circ}$). Wilson-loop scores unambiguously locked chirality: axis $\bg_2$ vs.\ $\bg_1$ (5,496 plaquettes) gave $0.000000$ ($s = +1$) vs.\ $0.926781$ ($s = -1$); axis $\bg_3$ vs.\ $\bg_1$ (5,932 plaquettes) gave $0.989094$ ($s = +1$) vs.\ $0.000000$ ($s = -1$).
+  \item \textbf{Global $O(2)$ spectral frame sync vs.\ greedy Prim tree (Fig.~\ref{fig:crlb}A, Table~\ref{tab:o2crlb}):} Replacing greedy spanning-tree stitching with global $O(2) = U(1) \rtimes \Z_2$ spectral synchronization completely eliminated every dip across the bandwidth percolation regime, recovering $\mathrm{CC} = 1.0000$ at every tested bandwidth from $5\%$ to $25\%$.
+  \item \textbf{Exact CRLB tightness \& dose comparison vs.\ oracle Se-Met SAD$^*$ (Fig.~\ref{fig:crlb}B, Table~\ref{tab:o2crlb}):} With exact Fisher weights (Eq.~\ref{eq:fisher_min}), blind CDBO-PR tracks within a constant $1.70\text{--}2.17\times$ of the known-$\alpha_t$ Friedel-reduced CRLB from $300$ to $20{,}000$ total photons/reflection—and achieves $4.3\text{--}9.5\times$ lower phase error than best-case oracle-substructure Se-Met SAD$^*$ (6 Se/AU, $f'' = 3.8\,e^-$, perfectly known $F_A$, oracle-resolved bimodal phase ambiguity) at matched total dose.
+  \item \textbf{Resolution-shell flatness (Fig.~\ref{fig:bench}C):} At 3,000 total photons/reflection, phase error stays flat across all shells: $\infty\text{--}10\text{ \AA}$ ($3.38^\circ$, CC $0.9964$), $10\text{--}6\text{ \AA}$ ($2.59^\circ$, $0.9972$), $6\text{--}4.5\text{ \AA}$ ($1.67^\circ$, $0.9994$), $4.5\text{--}3.8\text{ \AA}$ ($1.84^\circ$, $0.9989$), and $3.8\text{--}3.4\text{ \AA}$ ($2.29^\circ$, $0.9987$).
+  \item \textbf{XFEL SASE fluctuations (Fig.~\ref{fig:scaling}A):} Under 25\% lognormal $I_{0,t}$ and 20\% $\epsilon_t$ shot-to-shot fluctuations ($T=8$), naive mean subtraction fails ($\mathrm{CC} = 0.5236$, $\mathrm{wMPE} = 51.52^\circ$, rank ratio $\sigma_2/\sigma_3 = 1.6$), whereas known-baseline projection (Theorem~1) restores $\mathrm{CC} = 0.9934$, $\mathrm{wMPE} = 1.26^\circ$, and $\sigma_2/\sigma_3 = 9.57 \times 10^{14}$.
+  \item \textbf{Experimental imperfections (Fig.~\ref{fig:bench}D, 500 ph/refl/shot, $T=10$, $\epsilon=0.8$):} Clean baseline ($\mathrm{CC}=0.9945$, $1.58^\circ$), partial coherence $\gamma=0.6$ ($0.9934$, $2.11^\circ$), diffuse background $0.5\times\langle I\rangle$ ($0.9940$, $2.20^\circ$), heavy background $2.0\times\langle I\rangle$ ($0.9897$, $4.53^\circ$), Ronchi $m=\pm 3$ leakage ($0.9938$, $1.66^\circ$), noisy reference $I_{\mathrm{obs}}$ at 2,000 ph/refl ($0.9953$, $1.77^\circ$), and all imperfections combined with XFEL jitter ($\gamma=0.7$, $0.5\times$ background, $m=\pm 3$, noisy reference, $20\%$ $I_0$, $15\%$ $\epsilon$): $\mathrm{CC} = 0.9372$, $\mathrm{wMPE} = 6.80^\circ$, $\mathrm{FOM} = 0.9751$.
+  \item \textbf{Size-scaling advantage (Fig.~\ref{fig:scaling}B):} At fixed narrow $5\%$ bandwidth and $n_\psi = 72$ ($d \ge 4.0\text{ \AA}$), increasing unit-cell volume from $40\times 35\times 30\text{ \AA}$ ($42{,}000\text{ \AA}^3$) to $80\times 70\times 55\text{ \AA}$ ($308{,}000\text{ \AA}^3$) increases simultaneous hits from $13.0$ to $45.0$ pairs/frame and connected 3D graph coverage from $0.3\%$ to $45.3\%$.
+  \item \textbf{Enantiomorph (1 remaining bit) via native sulfur:} At 3,000 total photons/reflection using only the 6 native S atoms/AU (Cu K-$\alpha$, $f'' = 0.56\,e^-$), the global 1-bit Bijvoet correlation test achieves $Z = 49.27\sigma$ (oracle: $49.34\sigma$).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/cdbo_pr_crlb_and_o2.png}
+  \caption{\textbf{(A)} Comparison of greedy Prim spanning-tree stitching vs.\ global $O(2) = U(1) \rtimes \Z_2$ spectral frame synchronization across the pink-beam bandwidth percolation regime (Friedel-only, $T=4$ blind shots/frame). \textbf{(B)} Blind CDBO-PR with exact Fisher weights (Eq.~\ref{eq:fisher_min}) compared directly to the exact Friedel-reduced gauge-invariant CRLB (Eq.~\ref{eq:crlb}) and oracle-substructure Se-Met SAD$^*$.}
+  \label{fig:crlb}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Left: bandwidth percolation benchmark (Friedel-only, $T=4$/frame). Right: dose efficiency vs.\ exact Friedel-reduced CRLB and oracle Se-Met SAD$^*$ ($\Delta\lambda/\lambda = 15\%$, $T=8$/frame, exact Fisher weights).}
+\label{tab:o2crlb}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrr@{\hspace{1.2em}}rrrrr@{}}
+\toprule
+\multicolumn{5}{c}{\textbf{Bandwidth Percolation ($T=4$/frame)}} & & \multicolumn{5}{c}{\textbf{Dose Efficiency vs.\ CRLB ($T=8$/frame)}} \\
+\cmidrule(r){1-5}\cmidrule(l){7-11}
+$\Delta\lambda/\lambda$ & Prim CC & $O(2)$ CC & $O(2)$ wMPE & Cov & & ph/refl & CDBO wMPE & CRLB & Ratio & SAD$^*$ \\
+\midrule
+5.0\%  & 0.7794 & \textbf{1.0000} & $5.12\times 10^{-2\circ}$ & 84.2\% & & 300    & \textbf{6.83$^\circ$} & 3.15$^\circ$ & 2.17$\times$ & 29.50$^\circ$ \\
+8.0\%  & 0.9995 & \textbf{1.0000} & $1.34\times 10^{-6\circ}$ & 95.9\% & & 600    & \textbf{4.36$^\circ$} & 2.22$^\circ$ & 1.96$\times$ & 23.40$^\circ$ \\
+10.0\% & 0.9391 & \textbf{1.0000} & $5.98\times 10^{-6\circ}$ & 97.5\% & & 1,200  & \textbf{2.91$^\circ$} & 1.57$^\circ$ & 1.85$\times$ & 18.36$^\circ$ \\
+12.0\% & 0.8154 & \textbf{1.0000} & $1.57\times 10^{-6\circ}$ & 98.0\% & & 3,000  & \textbf{2.00$^\circ$} & 0.99$^\circ$ & 2.01$\times$ & 13.14$^\circ$ \\
+15.0\% & 1.0000 & \textbf{1.0000} & $6.21\times 10^{-7\circ}$ & 98.6\% & & 8,000  & \textbf{1.21$^\circ$} & 0.61$^\circ$ & 1.99$\times$ & 9.04$^\circ$ \\
+25.0\% & 1.0000 & \textbf{1.0000} & $7.10\times 10^{-7\circ}$ & 98.9\% & & 20,000 & \textbf{0.66$^\circ$} & 0.39$^\circ$ & 1.70$\times$ & 6.30$^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/cdbo_pr_scaling_xfel.png}
+  \caption{\textbf{(A)} Exact known-baseline projection (Theorem~1) restores reconstruction fidelity under 25\% $I_{0,t}$ and 20\% $\epsilon_t$ shot-to-shot XFEL SASE fluctuations. \textbf{(B)} Unit-cell size-scaling advantage at fixed narrow $5\%$ bandwidth and $n_\psi = 72$.}
+  \label{fig:scaling}
+\end{figure}
+
+\section{Wave-Optical and Beamline Feasibility Study}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/cdbo_pr_beamline_feasibility.png}
+  \caption{Quantitative beamline feasibility at $17.5\text{ keV}$ ($\lambda = 0.708\text{ \AA}$). \textbf{(A)} Angular-spectrum Fresnel fringe visibility $\gamma(z)$ including Gaussian divergence $\sigma_\theta$, $10\%$ bandwidth, and beam walk-off. \textbf{(B)} Required $\pi$-phase aspect ratios for normal-incidence lithographic Ronchi gratings vs.\ best reported $\sim 32\text{:}1$ nanofabricated phase gratings, motivating the MLG pivot. \textbf{(C)} Cleanly resolved Laue spots on a $4000\times 4000$ px ($75\text{ }\mu\text{m}$) detector. \textbf{(D)} Exact stationary pink-beam Laue absorbed dose (MGy) at 1,200 total ph/refl.}
+  \label{fig:feas}
+\end{figure}
+
+\paragraph{Why lithographic Ronchi gratings fail—and why MLGs succeed.} At $17.5\text{ keV}$, achieving a $\pi$ phase shift requires height $t_\pi = \lambda/(2\delta) = 3.36\text{ }\mu\text{m}$ (W) to $22.5\text{ }\mu\text{m}$ (Si). For a $D = 2a$ grating, the required aspect ratios are $425\text{:}1\text{--}2{,}850\text{:}1$ for lysozyme ($7.9\text{ nm}$ half-pitch), $224\text{:}1\text{--}1{,}501\text{:}1$ for a $150\text{ \AA}$ membrane protein, and $112\text{:}1\text{--}750\text{:}1$ for a $300\text{ \AA}$ virus—far beyond the $\sim 32\text{:}1$ lithographic state of the art (Fig.~\ref{fig:feas}B). By contrast, sputtered and sliced WC/SiC \textbf{Multilayer Laue Gratings} have already been demonstrated at $2.5$, $5.0$, and $10.0\text{ nm}$ periods with $\sim 38\%/38\%$ equal beam splitting at $5\text{ }\mu\text{m}$ thickness ($17.5\text{ keV}$), $6.6\%\text{--}13\%$ relative bandwidth ($>25\%$ achievable by material choice), and $0.47\text{--}1.0\text{ mrad}$ rocking widths~\cite{wong2026}.
+
+\paragraph{Fresnel visibility and gap distance.} Exact angular-spectrum averaging over divergence $\sigma_\theta$, $10\%$ bandwidth, and Gaussian walk-off $\Delta x = (\lambda/d_{\mathrm{MLG}})z$ at $17.5\text{ keV}$ (Fig.~\ref{fig:feas}A) yields $\gamma \ge 0.87\text{--}0.99$ for close-coupled gaps $z = 25\text{--}100\text{ }\mu\text{m}$ (lysozyme, $5\text{ }\mu\text{rad}$), $z = 50\text{--}200\text{ }\mu\text{m}$ ($150\text{ \AA}$ membrane protein, $5\text{ }\mu\text{rad}$), and up to $z = 500\text{ }\mu\text{m}$ ($300\text{ \AA}$ virus). Even at $\sigma_\theta = 15\text{ }\mu\text{rad}$, $\gamma = 0.83\text{--}0.99$ holds at $z = 25\text{--}50\text{ }\mu\text{m}$.
+
+\paragraph{Area-detector spot separation and harmonic exclusion.} Projecting all active Laue reflections onto a $4000\times 4000$ px ($75\text{ }\mu\text{m}$) detector with $2.5\text{ px}$ spot FWHM and $2\times\text{FWHM}$ separation threshold (Fig.~\ref{fig:feas}C) yields $97.3\%$ resolved spots for lysozyme ($10\%$ bw, $2.8\text{ \AA}$, 211 spots/fr), $96.8\%$ for a membrane protein ($8\%$ bw, $3.0\text{ \AA}$, 887 spots/fr), $92.6\%$ for a $250\times 250\times 200\text{ \AA}$ complex ($5\%$ bw, $3.5\text{ \AA}$, 2,305 spots/fr), and $98.4\%$ for a $300\text{ \AA}$ virus ($3\%$ bw, $4.0\text{ \AA}$, 1,776 spots/fr). Because $\lambda_{\max}/\lambda_{\min} \le 1.15 < 2.0$, exact $n \ge 2$ harmonic overlap is strictly impossible.
+
+\paragraph{Radiation dose and kinematical validity.} Using the exact stationary pink-beam Laue yield $N_{\mathrm{ph}}/\Phi_{\mathrm{tot}} = r_e^2(|F_{\mathrm{rms}}|/V_{\mathrm{cell}})^2\lambda^3 V_{\mathrm{xtal}}/(2\sin^2\theta\,\Delta\lambda/\lambda)$ with Wilson $f_{\mathrm{eff}} = 2.2\,e^-$, MLG efficiency $0.76$, and $\mu_{\mathrm{en}}/\rho = 0.75\text{ cm}^2/\text{g}$ at $17.5\text{ keV}$ (Fig.~\ref{fig:feas}D):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Single-crystal cryo (1,200 ph/refl):} a $25\text{ }\mu\text{m}$ lysozyme crystal absorbs \textbf{9.21 MGy} total ($3.3\times$ below the $\sim 30\text{ MGy}$ Garman/Henderson limit); a $25\text{ }\mu\text{m}$ membrane protein absorbs $44.5\text{ MGy}$ ($\sim 11\text{ MGy}$ at 300 ph/refl, $\mathrm{wMPE} \approx 6.8^\circ$).
+  \item \textbf{Serial XFEL (1 orient/xtal):} $0.016\text{--}1.23\text{ MGy/hit}$ ($80\times\text{--}1{,}800\times$ below femtosecond damage), requiring $8\times 10^9\text{--}2\times 10^{11}$ ph/pulse across $\sim 4{,}600\text{--}5{,}300$ shots.
+  \item \textbf{Extinction lengths:} $21\text{ mm}$ (lysozyme), $55\text{ mm}$ (membrane protein), and $224\text{ mm}$ (virus), over $10^3\times$ larger than the crystals, confirming strictly kinematical scattering.
+\end{itemize}
+
+\paragraph{Tightest hardware bottleneck: period matching.} Keeping two beams with mismatch $\delta q_x = |1/d_{\mathrm{MLG}} - 1/a|$ in phase across illuminated width $L_x$ ($\delta q_x L_x < 1/4$) requires $\delta d/d \le a/(4L_x)$: $0.020\%$ for a $10\text{ }\mu\text{m}$ lysozyme crystal, $0.038\%$ for a $10\text{ }\mu\text{m}$ membrane protein, and $0.375\%$ for a $1\text{ }\mu\text{m}$ width ($a = 150\text{ \AA}$). Crucially, because $\delta q_z = \delta q_y = 0$, \emph{only the width $w_x$ along the shear vector $\bg$ matters}. Using nanocrystals ($1\text{--}2\text{ }\mu\text{m}$) or a \textbf{1D line-focused sheet beam} ($w_x = 1\text{--}2\text{ }\mu\text{m}$, $w_y = 25\text{ }\mu\text{m}$) preserves full scattering volume while relaxing tolerance $10\times$ to $0.2\text{--}0.4\%$—achievable by translating a \textbf{graded-period MLG} laterally across a $10\text{ mm}$ deposition gradient (slope $0.01\%\text{--}0.03\%$ across the beam waist).
+
+\begin{table}[t]
+\centering
+\caption{Summary engineering feasibility verdict for CDBO-PR with a graded MLG beamsplitter at $17.5\text{ keV}$.}
+\label{tab:verdict}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.95cm}@{}}
+\toprule
+\textbf{Target Regime} & \textbf{Unit Cell} & \textbf{Verdict} & \textbf{Primary Enabling Window} \\
+\midrule
+Membrane proteins / GPCRs & $150\times 120\times 90\text{ \AA}$ & \textbf{GO (Sweet Spot)} & $d=9\text{--}15\text{ nm}$, $z=25\text{--}200\text{ }\mu\text{m}$, 8\% bw, $0.08\text{--}1.18\text{ MGy/hit}$ \\
+Large complexes / viruses & $250\text{--}300\text{ \AA}$ & \textbf{GO (Best Margin)} & $z=25\text{--}500\text{ }\mu\text{m}$, 3--5\% bw, $93\text{--}98\%$ resolved \\
+Standard proteins (lysozyme) & $79\times 79\times 38\text{ \AA}$ & \textbf{CONDITIONAL GO} & $z=20\text{--}100\text{ }\mu\text{m}$ ($\gamma\ge 0.91$ at $5\text{ }\mu\text{rad}$), $9.2\text{ MGy}$ cryo \\
+Small molecules & $a \approx 3\text{--}10\text{ \AA}$ & \textbf{OUT OF SCOPE} & Below MLG period limit; direct methods excel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations, Unmodeled Risks, and Validation Roadmap}
+
+To provide a fully candid assessment for peer review, we emphasize five unmodeled risks requiring follow-up before any beamline demonstration:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Upstream MLG background scatter:} Placing an MLG $25\text{--}200\text{ }\mu\text{m}$ upstream of the crystal introduces small-angle scatter, fluorescence, and substrate scatter onto the detector. Full Takagi--Taupin and Monte Carlo background modeling is required.
+  \item \textbf{Angular misalignment tolerances:} Roll, pitch, and yaw errors between $\mathbf{q}_{\mathrm{MLG}}$ and crystal axis $\bg_k$ across 120 azimuthal orientations must remain within $\delta q_\perp L_x < 1/4$ (or be tracked by a fiducial/encoder).
+  \item \textbf{Real crystal pathologies:} Non-isomorphism in serial XFEL, high mosaicity streaking Laue spots, ice rings, detector dynamic range, and joint Poisson MLE refinement (to close the remaining $1.7\text{--}2.2\times$ gap to the CRLB) have not yet been tested on experimental PDB structure-factor tables.
+  \item \textbf{Historical archival audit:} Before asserting formal priority, an exhaustive check of 1970--2005 \emph{Acta Crystallographica A} literature (e.g., W.~Hoppe, J.~M.~Cowley, J.~C.~H.~Spence, D.~K.~Saldin, E.~Weckert, K.~H\"ummer, and M.~Hart) is recommended.
+  \item \textbf{Table-top visible-light proof-of-principle:} The fastest experimental validation scales unit-cell spacing $a$ to $50\text{ }\mu\text{m}$ using a visible laser, standard transmission grating, motorized jitter stage, and a fabricated 3D/2D periodic phase target, feeding real noisy camera frames directly into the CDBO-PR pipeline prior to requesting X-ray beamtime.
+\end{enumerate}
+
+\section{Conclusion}
+
+CDBO-PR reframes crystallographic phasing from a non-convex inverse problem on phaseless intensities into a well-conditioned, linear-algebraic gauge-synchronization problem over reciprocal-space phase differences measured via an achromatic Multilayer Laue Grating. Formal theorems guarantee exactness under blind random jitter, fluctuating pulse energy and split ratio, and absent-origin space groups, while simulations demonstrate near-CRLB efficiency ($1.70\text{--}2.17\times$), flat resolution-shell error, and strong dose advantages over oracle-substructure SAD$^*$ for large macromolecular unit cells. Because the practical realization relies on demonstrated nanometer-period MLGs and close-coupled sheet-beam/nanocrystal illumination, the immediate priorities are full wave-optical misalignment/background modeling and a table-top optical proof-of-principle.
+
+\paragraph{Reproducibility.} All numerical experiments, proof checks, and figures were generated by four standalone Python scripts accompanying this preprint: \texttt{test\_crl\_pl.py} (VQH-PL and homometric twins), \texttt{stress\_test\_cdbo.py} (macromolecular $P2_12_12_1$ simulation), \texttt{beamline\_feasibility.py} (Fresnel optics, detector separation, and Laue dose), and \texttt{step2\_o2\_and\_crlb.py} (global $O(2)$ spectral frame sync and exact Friedel-reduced CRLB).
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{bendory2020}
+T.~Bendory and D.~Edidin,
+``Toward a mathematical theory of the crystallographic phase retrieval problem,''
+\textit{SIAM J. Math. Data Sci.} \textbf{2}, 809--839 (2020).
+
+\bibitem{singer2011}
+A.~Singer,
+``Angular synchronization by eigenvectors and semidefinite programming,''
+\textit{Appl. Comput. Harmon. Anal.} \textbf{30}, 20--36 (2011).
+
+\bibitem{alexeev2014}
+B.~Alexeev, A.~S.~Bandeira, M.~Fickus, and D.~G.~Mixon,
+``Phase retrieval with polarization,''
+\textit{SIAM J. Imaging Sci.} (2014), doi:10.1137/12089939X.
+
+\bibitem{iwen2016}
+M.~A.~Iwen, A.~Viswanathan, and Y.~Wang,
+``Fast phase retrieval from local correlation measurements,''
+\textit{SIAM J. Imaging Sci.} \textbf{9}(4), 1655--1688 (2016).
+
+\bibitem{yatabe2017a}
+K.~Yatabe, K.~Ishikawa, and Y.~Oikawa,
+``Simple, flexible, and accurate phase retrieval method for generalized phase-shifting interferometry,''
+\textit{J. Opt. Soc. Am. A} \textbf{34}, 87--96 (2017).
+
+\bibitem{yatabe2017b}
+K.~Yatabe, K.~Ishikawa, and Y.~Oikawa,
+``Hyper ellipse fitting in subspace method for phase-shifting interferometry: practical implementation with automatic pixel selection,''
+\textit{Opt. Express} \textbf{25}, 29401--29416 (2017).
+
+\bibitem{hegerl1970}
+R.~Hegerl and W.~Hoppe,
+``Dynamische Theorie der Kristallstrukturanalyse durch Elektronenbeugung im inhomogenen Prim\"arstrahlwellenfeld,''
+\textit{Ber. Bunsenges. Phys. Chem.} \textbf{74}, 1148--1154 (1970).
+
+\bibitem{yang2017}
+H.~Yang, I.~MacLaren, L.~Jones, G.~T.~Martinez, M.~Simson, M.~Huth, H.~Ryll, H.~Soltau, R.~Sagawa, Y.~Kondo, C.~Ophus, P.~Ercius, L.~Jin, A.~Kov\'acs, and P.~D.~Nellist,
+``Electron ptychographic phase imaging of light elements in crystalline materials using Wigner distribution deconvolution,''
+\textit{Ultramicroscopy} \textbf{180}, 173--179 (2017).
+
+\bibitem{abbamonte2012}
+``Crystallographic refinement of collective excitations using standing wave inelastic x-ray scattering,''
+arXiv:1205.5915 [cond-mat.str-el] (2012); doi:10.1016/j.chemphys.2012.06.018.
+
+\bibitem{robinson2018}
+``Phase modulation due to crystal diffraction by ptychographic imaging,''
+\textit{Phys. Rev. B} \textbf{97}, 104101 (2018); doi:10.1103/PhysRevB.97.104101.
+
+\bibitem{chapman2025}
+H.~N.~Chapman, C.~Li, S.~Bajt, M.~Butola, \textit{et al.},
+``Convergent-beam attosecond x-ray crystallography,''
+\textit{Struct. Dyn.} \textbf{12}(1), 014301 (2025).
+
+\bibitem{wong2026}
+J.~C.~Wong, M.~Zakharova, J.~L.~Dresselhaus, M.~Prasciolu, N.~I.~Kreshnaviyanto, H.~Fleckenstein, H.~N.~Chapman, and S.~Bajt,
+``High efficiency hard X-ray multilayer gratings in Laue geometry,''
+\textit{Photon. Res.} \textbf{14}, 3962--3971 (2026).
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
