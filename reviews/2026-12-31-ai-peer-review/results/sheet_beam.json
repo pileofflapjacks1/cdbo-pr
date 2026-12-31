@@ -1,0 +1,21 @@
+{
+ "full_cube_um3": 15625,
+ "dose_full_MGy": 9.21,
+ "tolerance_full_25um_pct": 0.0079,
+ "slabs": [
+  {
+   "w_um": 1,
+   "lit_um3": 625,
+   "fraction": 0.04,
+   "tolerance_pct": 0.198,
+   "dose_if_one_slab_MGy": 230.3
+  },
+  {
+   "w_um": 2,
+   "lit_um3": 1250,
+   "fraction": 0.08,
+   "tolerance_pct": 0.099,
+   "dose_if_one_slab_MGy": 115.1
+  }
+ ]
+}
