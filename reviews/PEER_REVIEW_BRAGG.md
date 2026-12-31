@@ -11,7 +11,8 @@ The manuscript proposes **Coherent Dual-Beam Offset Phase Retrieval (CDBO-PR)**,
 
 Key claims made by the manuscript:
 - **Optics & kinematics:** An MLG at the symmetric bisecting angle gives achromatic broadband Laue interference with $(k_{z,1}-k_{z,2})z = 0$ identically for all $lambda$, avoiding the aspect-ratio barrier of lithographic Ronchi gratings.
-- **Six formal results:** (1) exact known-baseline subspace projection canceling $(I_{0,t}, epsilon_t^2)$ and static background; (2) conic-whitening $O(2)$ extraction from $T ge 3$ blind shots; (3) global $O(2) = U(1)timesmathbb{Z}_2$ spectral frame synchronization plus discrete Wilson-loop chirality locking down to one global enantiomorph bit; (4) Friedel-law global $U(1)$ phase locking when screw-axis absences isolate $mathbf{h}=mathbf{0}$; (5) exact expected Poisson Fisher information $2kappamin(I_v, I_u)$ at 50/50 split and Friedel-reduced CRLB; (6) companion Vieta-quadratic harmonic closure (VQH-PL) for multiplicative standing-wave density modulations.
+- **Six formal results:** (1) exact known-baseline subspace projection canceling $(I_{0,t}, epsilon_t^2)$ and static background; (2) conic-whitening $O(2)$ extraction from $T ge 3$ blind shots; (3) global $O(2) = U(1)
+timesmathbb{Z}_2$ spectral frame synchronization plus discrete Wilson-loop chirality locking down to one global enantiomorph bit; (4) Friedel-law global $U(1)$ phase locking when screw-axis absences isolate $mathbf{h}=mathbf{0}$; (5) exact expected Poisson Fisher information $2kappamin(I_v, I_u)$ at 50/50 split and Friedel-reduced CRLB; (6) companion Vieta-quadratic harmonic closure (VQH-PL) for multiplicative standing-wave density modulations.
 - **Simulated $P2_12_12_1$ benchmark (1,952 non-H atoms, 12,765 reflections to $3.4	ext{ AA}$):** Noiseless recovery with $mathrm{CC} = 1.000000$ ($mathrm{wMPE} = 9.57	imes 10^{-7circ}$, $98.57%$ coverage, Friedel-only), blind performance within $1.70	ext{--}2.17	imes$ of the known-$alpha_t$ CRLB from $300$ to $20{,}000	ext{ ph/refl}$, and $4.3	ext{--}9.5	imes$ lower phase error than "oracle-substructure Se-Met SAD$^*$".
 - **Beamline feasibility ($17.5	ext{ keV}$, $lambda = 0.708	ext{ AA}$):** $gamma ge 0.87	ext{--}0.99$ at $z = 25	ext{--}200	ext{ }mu	ext{m}$, $92.6	ext{--}98.4%$ resolved Laue spots, $9.21	ext{ MGy}$ total cryo dose for a $25	ext{ }mu	ext{m}$ lysozyme crystal at $1{,}200	ext{ ph/refl}$, and period-matching tolerance $delta d/d le a/(4L_x)$ relaxed to $0.2	ext{--}0.4%$ via a $1	ext{--}2	ext{ }mu	ext{m}$ sheet beam and graded MLG.
 
@@ -65,7 +66,8 @@ eq lambda_0$:
 ### Finding 3 [Major]: Contradiction Between Cryo Radiation Dose ($9.21	ext{ MGy}$) and Period-Matching Sheet Beam ($w_x = 1	ext{--}2	ext{ }mu	ext{m}$)
 
 1. **Claim under test:** Section 6 reports a cryo absorbed dose of $9.21	ext{ MGy}$ ($3.3	imes$ below the $sim 30	ext{ MGy}$ Garman/Henderson limit) for a $25	ext{ }mu	ext{m}$ lysozyme crystal at $1{,}200	ext{ ph/refl}$, and in the next paragraph proposes a $1	ext{--}2	ext{ }mu	ext{m} 	imes 25	ext{ }mu	ext{m}$ 1D sheet beam to relax the $delta d/d le a/(4L_x)$ period-matching tolerance from $0.02%$ to $0.2	ext{--}0.4%$.
-2. **Observable:** Integrated diffracted photon count $N_{mathrm{ph}}(mathbf{h})$ per reflection vs. local absorbed dose $D = Phi E (mu_{mathrm{en}}/ho)$.
+2. **Observable:** Integrated diffracted photon count $N_{mathrm{ph}}(mathbf{h})$ per reflection vs. local absorbed dose $D = Phi E (mu_{mathrm{en}}/
+ho)$.
 3. **Governing relation:** In kinematical pink-beam Laue diffraction, $N_{mathrm{ph}} propto Phi, V_{mathrm{illum}}$, so reducing the illuminated crystal width along $mathbf{g}$ from $25	ext{ }mu	ext{m}$ to $w_x = 1	ext{--}2	ext{ }mu	ext{m}$ reduces $V_{mathrm{illum}}$ by $12.5	ext{--}25	imes$. Collecting the same $1{,}200	ext{ ph/refl}$ therefore requires $12.5	ext{--}25	imes$ higher fluence $Phi$ and raises the **local absorbed dose** in the illuminated slice from $9.21	ext{ MGy}$ to **$115	ext{--}230	ext{ MGy}$** ($4	ext{--}8	imes$ above the $30	ext{ MGy}$ cryo limit), unless the beam is translated to un-irradiated slices (only 12–25 independent slices exist across $25	ext{ }mu	ext{m}$, whereas the protocol needs 580 orientations). Similarly, reducing crystal thickness $L_z$ to suppress Finding 1's chromatic $Delta q_z L_z$ washout further increases local dose as $1/L_z$. Additionally, `beamline_feasibility.py:324,328` divides crystal dose by `mlg_eff = 0.76` (upstream MLG absorption does not deposit dose in the crystal) and then divides by `mlg_eff` a second time when computing incident `photons_per_shot_T8`.
 4. **Established vs. speculative:** The dose-volume trade-off is elementary radiation physics; the manuscript cannot simultaneously claim the $25^3	ext{ }mu	ext{m}^3$ dose and the $1	ext{--}2	ext{ }mu	ext{m}$ sheet-beam tolerance on a single crystal.
 5. **Implication:** For single-crystal cryo operation on lysozyme, the combined period-matching + chromatic + dose window is much narrower than Table 3's "CONDITIONAL GO" implies; serial XFEL delivery of $1	ext{--}2	ext{ }mu	ext{m}$ nanocrystals (or large-cell complexes/viruses at narrow bandwidth) is the physically self-consistent regime.
@@ -107,7 +109,11 @@ eq lambda_0$:
 3. **Governing relation:**
    - **Ewald sign bug:** For $mathbf{k}_2 = mathbf{k}_1 - mathbf{g}$ with $|mathbf{k}_1|=|mathbf{k}_2|=1/lambda$, $mathbf{k}_1cdotmathbf{g} = +rac{1}{2}|mathbf{g}|^2$, so $|mathbf{k}_1-mathbf{h}|^2 = |mathbf{k}_1|^2$ gives $r(h_1cospsi + h_2sinpsi) = rac{1}{2}(|mathbf{h}|^2 - mathbf{h}cdotmathbf{g})$ (minus sign). Line 274 of `stress_test_cdbo.py` writes `0.5 * (np.sum(h_cart ** 2, axis=1) + h_g * g_norm)` (plus sign), which corresponds to pairs $(mathbf{h}, mathbf{h}+mathbf{g})$. Over the symmetric full sphere this has negligible effect on hit counts, but it is a sign bug.
    - **Selective reporting in Test F:** `main.tex:283` reports coverage rising from $0.3%$ to $45.3%$ for the $(80, 70, 55)	ext{ AA}$ cell at $5%$ bw, while omitting that the reconstructed map correlation at that point is only **`P1 CC = 0.5582`** (`stress_test_cdbo.py` stdout; also in `results/stress_test_v2.json`).
-   - **Skewness & origin placement:** Positive skewness $langle(ho - ar{ho})^3angle > 0$ is a standard crystallographic heuristic for atomic peaks against flat solvent, not a universal theorem for arbitrary $ho ge 0$ (especially at low resolution). Also, $P1$ Friedel-only phases have a continuous origin $mathbf{r}_0 in mathbb{T}^3$ and require an extra origin-shift step to align onto one of the 8 allowed crystallographic origins of $P2_12_12_1$.
+   - **Skewness & origin placement:** Positive skewness $langle(
+ho - ar{
+ho})^3
+angle > 0$ is a standard crystallographic heuristic for atomic peaks against flat solvent, not a universal theorem for arbitrary $
+ho ge 0$ (especially at low resolution). Also, $P1$ Friedel-only phases have a continuous origin $mathbf{r}_0 in mathbb{T}^3$ and require an extra origin-shift step to align onto one of the 8 allowed crystallographic origins of $P2_12_12_1$.
 4. **Established vs. speculative:** Directly verified from code and algebra.
 5. **Implication:** Fix the sign on `stress_test_cdbo.py:274`, report `P1 CC = 0.5582` alongside coverage in Test F, and state the skewness heuristic and space-group origin alignment step plainly.
 6. **Evidence:** `scripts/stress_test_cdbo.py:253,274`, `preprint/main.tex:208,283`.
@@ -177,7 +183,7 @@ All 12 references in `preprint/main.tex` were checked against Crossref metadata 
 | `abbamonte2012` | Verified (**incomplete**) | `10.1016/j.chemphys.2012.06.018` | Real, but **omits all authors** (Y. Gan, A. Kogar, P. Abbamonte) and omits journal/vol/pages (*Chem. Phys.* **414**, 160–167, **2013**; arXiv:1205.5915 is 2012). |
 | `robinson2018` | Verified (**incomplete**) | `10.1103/PhysRevB.97.104101` | Real, but **omits all authors** (M. Civita, A. Diaz, R. J. Bean, A. G. Shabalin, O. Yu. Gorobtsov, I. A. Vartanyants, I. K. Robinson). |
 | `chapman2025` | Verified | `10.1063/4.0000275` | Accurate (*Struct. Dyn.* **12**(1), 014301, 2025; 20 authors). |
-| `wong2026` | Verified (abstract) | `10.1364/PRJ.603270` | Real (*Photon. Res.* **14**(9), 3962–3971, 2026; 8 authors). Crossref abstract confirms WC/SiC MLGs at 2.5, 5, 10 nm periods grown to 50 $\mu$m, 57% efficiency at 17.5 keV (>80% at 60 keV), >25% bandwidth. Full text at sciengine.com timed out, so the specific 38%/38% at 5 $\mu$m thickness and 0.47–1.0 mrad rocking-width figures could not be independently verified beyond the abstract. |
+| `wong2026` | Verified (full text) | `10.1364/PRJ.603270` | Real (*Photon. Res.* **14**(9), 3962–3971, 2026; 8 authors). Crossref abstract confirms WC/SiC MLGs at 2.5, 5, 10 nm periods grown to 50 $\mu$m, 57% efficiency at 17.5 keV (>80% at 60 keV), >25% bandwidth. Full text now checked (see Addendum): 38%/38% split and 6.6% bandwidth confirmed. |
 
 ---
 
@@ -188,6 +194,20 @@ All 12 references in `preprint/main.tex` were checked against Crossref metadata 
 3. **Make all scripts reproducible and reconcile `test_crl_pl.py` (Finding 4):** Replace hardcoded `/home/antigravity/...` paths with repo-relative paths, reconcile Test 3 (homometric twins) with `main.tex:260`, and either compute the exact CRLB diagonal or report the Monte Carlo standard error of the 128-sample estimator.
 4. **Upgrade the forward model beyond inverse crime (Finding 2):** Add $Delta q_z(lambda)$, $delta d/d$, angular misalignment $deltamathbf{q}_perp$, coherent $m=pm 3$ cross-terms, and real PDB structure-factor tables to `stress_test_cdbo.py`, and fix the Ewald sign bug at line 274 (Finding 6).
 5. **Tighten scope, comparisons, and bibliography (Findings 5, 6, 7):** Restrict Theorem 2 to non-centrosymmetric crystals (noting the rank-1 $mathbb{Z}_2$ centrosymmetric branch), qualify Theorem 5 as the known-$alpha_t$ CRLB, reframe the SAD$^*$ comparison as matched-photons without density modification, report `P1 CC = 0.5582` in Test F, complete the missing authors in `abbamonte2012`/`robinson2018`, and add primary Renninger/three-beam, Hoppe (1969), and cryo radiation-damage citations.
+
+## Addendum (2026-12-31): `wong2026` full text checked
+
+Joe supplied the full PDF of Wong et al., *Photon. Res.* **14**(9), 3962–3971 (2026), DOI 10.1364/PRJ.603270 (SHA-256 `a3716ea6…d2fb`). Checked against `preprint/main.tex`:
+
+| Preprint claim (line) | Paper says | Status |
+|---|---|---|
+| ~38%/38% equal U/D split at ~5 µm thickness, 17.5 keV (l. 332) | "an equal split of the U and D beams can be achieved for gratings of about 5 μm thickness ... about 38%, independent of the grating period" | Confirmed |
+| ~6.6% acceptance bandwidth at 5 nm period (l. 125, 332) | 5.0 nm M2 grating at 17.5 keV: rocking FWHM 0.47 mrad (calc. 0.48), "calculated relative bandwidth is 6.6%" | Confirmed |
+| >13% at 10 nm period (l. 125, 332) | 10.4 nm M1: 0.85 mrad FWHM, 24% bandwidth; 9.3 nm M4: 1 mrad, 26% (4.5 keV) | Conservative; paper gives 24–26% |
+| 2.5, 5, 10 nm periods demonstrated (l. 98) | WC/SiC multilayers at 2.5, 5, 10 nm, up to 50 µm tall | Confirmed |
+| 57% D efficiency at 17.5 keV | 57% measured (58% calc.); 81% at 60 keV (92% calc.) | Confirmed |
+
+**Effect on findings.** No finding is withdrawn. Finding 1 (chromatic Δq_z mismatch) is if anything strengthened: a 10 nm grating passes 24–26% bandwidth, roughly twice the ">13%" used in the preprint, so the wavelength-dependent per-reflection phase spread across a pink-beam frame is larger than the preprint's own numbers imply. Also note the demonstrated periods (2.5–10 nm) cover lysozyme-scale cells (a ≈ 7.9 nm) but not the 15 nm membrane-protein case on l. 345; that period is plausible to fabricate but is not what was measured.
 
 ---
 
