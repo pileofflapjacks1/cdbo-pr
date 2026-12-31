@@ -129,7 +129,7 @@ ho ge 0$ (especially at low resolution). Also, $P1$ Friedel-only phases have a c
    - Also missing: W. Hoppe (*Acta Cryst. A* **25**, 495–507, 1969, foundational Bragg-disk-overlap ptychography predating Hegerl & Hoppe 1970) and R. Henderson (*Proc. R. Soc. B* **241**, 6, 1990) / R. L. Owen et al. (*PNAS* **103**, 4912, 2006) / E. F. Garman (*Acta Cryst. D* **66**, 339, 2010) for the $20	ext{--}30	ext{ MGy}$ cryo radiation-damage limit invoked in Section 6.
    - Two bibitems (`abbamonte2012`, `robinson2018`) omit all author names; `abbamonte2012` also omits journal/volume/pages (*Chem. Phys.* **414**, 160–167, **2013**); `alexeev2014` omits volume/pages (**7**(1), 35–66).
 4. **Established vs. speculative:** Verified directly against Crossref metadata and `preprint/main.tex`.
-5. **Implication:** Complete the missing authors/metadata and add primary Renninger/three-beam and radiation-damage citations before arXiv or journal submission.
+5. **Implication:** Complete the missing authors/metadata and add primary Renninger/three-beam and radiation-damage citations before arXiv or journal submission. See also Addendum 2 for three further missing precedents on phase measurement from overlapping diffraction orders: Cowley (1979), Spence et al. (2014), and Morgan et al. (2015).
 6. **Evidence:** `preprint/main.tex:92,340,396-399,426-433`.
 
 ---
@@ -193,7 +193,7 @@ All 12 references in `preprint/main.tex` were checked against Crossref metadata 
 2. **Reconcile dose with the period-matching sheet beam (Finding 3):** Compute local absorbed dose using the actual illuminated sheet-beam volume $w_x w_y L_z$, fix the double-counting of `mlg_eff = 0.76` in `beamline_feasibility.py:324,328`, and update Table 3 accordingly (likely shifting lysozyme from "CONDITIONAL GO" to serial XFEL / nanocrystal only).
 3. **Make all scripts reproducible and reconcile `test_crl_pl.py` (Finding 4):** Replace hardcoded `/home/antigravity/...` paths with repo-relative paths, reconcile Test 3 (homometric twins) with `main.tex:260`, and either compute the exact CRLB diagonal or report the Monte Carlo standard error of the 128-sample estimator.
 4. **Upgrade the forward model beyond inverse crime (Finding 2):** Add $Delta q_z(lambda)$, $delta d/d$, angular misalignment $deltamathbf{q}_perp$, coherent $m=pm 3$ cross-terms, and real PDB structure-factor tables to `stress_test_cdbo.py`, and fix the Ewald sign bug at line 274 (Finding 6).
-5. **Tighten scope, comparisons, and bibliography (Findings 5, 6, 7):** Restrict Theorem 2 to non-centrosymmetric crystals (noting the rank-1 $mathbb{Z}_2$ centrosymmetric branch), qualify Theorem 5 as the known-$alpha_t$ CRLB, reframe the SAD$^*$ comparison as matched-photons without density modification, report `P1 CC = 0.5582` in Test F, complete the missing authors in `abbamonte2012`/`robinson2018`, and add primary Renninger/three-beam, Hoppe (1969), and cryo radiation-damage citations.
+5. **Tighten scope, comparisons, and bibliography (Findings 5, 6, 7):** Restrict Theorem 2 to non-centrosymmetric crystals (noting the rank-1 $mathbb{Z}_2$ centrosymmetric branch), qualify Theorem 5 as the known-$alpha_t$ CRLB, reframe the SAD$^*$ comparison as matched-photons without density modification, report `P1 CC = 0.5582` in Test F, complete the missing authors in `abbamonte2012`/`robinson2018`, and add primary Renninger/three-beam, Hoppe (1969), and cryo radiation-damage citations. Also cite Cowley (1979), Spence et al. (2014), and Morgan et al. (2015), and soften the priority claim (Addendum 2).
 
 ## Addendum (2026-12-31): `wong2026` full text checked
 
@@ -208,6 +208,22 @@ Joe supplied the full PDF of Wong et al., *Photon. Res.* **14**(9), 3962–3971 
 | 57% D efficiency at 17.5 keV | 57% measured (58% calc.); 81% at 60 keV (92% calc.) | Confirmed |
 
 **Effect on findings.** No finding is withdrawn. Finding 1 (chromatic Δq_z mismatch) is if anything strengthened: a 10 nm grating passes 24–26% bandwidth, roughly twice the ">13%" used in the preprint, so the wavelength-dependent per-reflection phase spread across a pink-beam frame is larger than the preprint's own numbers imply. Also note the demonstrated periods (2.5–10 nm) cover lysozyme-scale cells (a ≈ 7.9 nm) but not the 15 nm membrane-protein case on l. 345; that period is plausible to fabricate but is not what was measured.
+
+## Addendum 2: missing prior art on overlapping-order phase measurement
+
+**Severity:** Minor, as an extension of Finding 7. Checked against `preprint/main.tex` on main at `6b02d84`. None of the three papers below is cited there. All bibliographic details below were verified against Crossref.
+
+1. Cowley, J. M. (1979). "Coherent interference in convergent-beam electron diffraction and shadow imaging." *Ultramicroscopy* **4**(4), 435–449. [doi:10.1016/S0304-3991(79)80021-2](https://doi.org/10.1016/S0304-3991(79)80021-2) ([publisher page](https://www.sciencedirect.com/science/article/abs/pii/S0304399179800212)). For periodic objects illuminated by coherent convergent electron waves, the fringe patterns reflect the relative phases of the diffracted beams.
+2. Spence, J. C. H., Zatsepin, N. A. & Li, C. (2014). "Coherent convergent-beam time-resolved X-ray diffraction." *Phil. Trans. R. Soc. B* **369**(1647), 20130325. [doi:10.1098/rstb.2013.0325](https://doi.org/10.1098/rstb.2013.0325) ([PMC full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4052862/)). The abstract states: "We show how structure factor phase information is provided at overlapping interfering orders and how a common phase origin between different shots may be obtained." This is the closest X-ray precedent to CDBO-PR's core observable, φ(**h**) − φ(**h**−**g**), and to its cross-shot phase-origin (jitter) problem. The paper also uses closed loops in reciprocal space, noting that the sum of structural phase differences around a loop is zero, to determine the unknown beam position for each shot (discussion around its Fig. 12).
+3. Morgan, A. J. et al. (2015). "High numerical aperture multilayer Laue lenses." *Sci. Rep.* **5**, 9892. [doi:10.1038/srep09892](https://doi.org/10.1038/srep09892) ([full text](https://www.nature.com/articles/srep09892)). The first author is Andrew J. Morgan; Henry N. Chapman and Saša Bajt are among the co-authors. The paper notes that if the numerical aperture exceeds the angular spacing between neighboring Bragg peaks of a protein nanocrystal, the resulting interference between Bragg reflections carries phase information that could be used to solve the protein structure.
+
+**Assessment.** The measurement principle, that coherent overlap of adjacent diffraction orders gives phase differences, is established prior art. The part that is plausibly novel is the specific combination: (a) collimated two-beam shear from an MLG with d_MLG matched to the unit cell, instead of a convergent focus; (b) treating the per-shot relative phase α_t as a blind nuisance and removing it from three or more exposures; and (c) the O(2) frame synchronization plus Wilson-loop chirality locking solver. These distinctions have not been checked against an exhaustive literature search.
+
+**Recommendations.**
+
+- Cite all three papers in the related-work table (Table 1, `main.tex` ll. 82–101, with the convergent-beam rows at ll. 91 and 95).
+- Before making any priority claim, compare the blind-jitter claim with the common-phase-origin method of Spence et al. 2014. Their use of closed loops should also be compared with the Wilson-loop step.
+- Soften the `main.tex` l. 371 statement ("no direct precursor") by acknowledging these precedents and limiting the claim to the specific differences above.
 
 ---
 
