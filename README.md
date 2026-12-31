@@ -10,7 +10,7 @@ Preprint manuscript, formal proofs, numerical validation suite, and wave-optical
 cdbo-pr/
 ├── preprint/
 │   ├── main.tex                   # arXiv-ready LaTeX manuscript
-│   ├── main.pdf                   # Compiled 12-page PDF
+│   ├── main.pdf                   # Compiled 13-page PDF
 │   ├── cdbo_pr_arxiv.tar.gz       # Self-contained arXiv upload bundle
 │   └── figures/                   # Publication figures (PNG)
 ├── scripts/
