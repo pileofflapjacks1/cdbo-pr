@@ -5,6 +5,8 @@
 - **Reviewed:** commit `4510e86`: `preprint/main.pdf` (12 pp.), `scripts/`, `results/`, `reports/`
 - **How:** read the paper and code, re-derived the theorems, re-ran the four simulation scripts, checked the references against Crossref, and ran new tests that change one assumption at a time ([`review_checks.py`](review_checks.py), outputs in [`results/`](results/)).
 
+> **Update after `6d859ec`:** that commit, made during this review, adds the missing authors for [9] and [10] (resolves that item in F11) and cites Weckert & Hümmer (1997) and Shen (1986). F7 stays open: Shen's 1998 and 2002 reference-beam papers, the closest precedent, are still not cited. The other findings are unaffected. Reference numbers below follow `4510e86`.
+
 ## Verdict: major revision
 
 The reconstruction mathematics is mostly sound, and the simulations largely reproduce. **What is shown is that the algorithm inverts its own idealised forward model. That the experiment would work as described is not shown.** The largest gap is that the "achromatic" claim fails for a collimated pink beam, which is the case the cited grating bandwidth describes. When I add that effect to the paper's own benchmark, reconstruction fails (F1). The dose advantage, the "GO" feasibility verdicts and the "exact" and "near-CRLB" wording also need correcting.
