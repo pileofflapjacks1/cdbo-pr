@@ -1,0 +1,33 @@
+{
+ "hits_per_full_sphere_reflection": 2.686,
+ "rows": [
+  {
+   "total_ph": 300,
+   "sad_oracle_deg": 29.5,
+   "as_published": 6.76,
+   "matched_photons": 14.87,
+   "matched_and_noisy_reference": 31.55
+  },
+  {
+   "total_ph": 1200,
+   "sad_oracle_deg": 18.36,
+   "as_published": 2.98,
+   "matched_photons": 4.3,
+   "matched_and_noisy_reference": 7.45
+  },
+  {
+   "total_ph": 3000,
+   "sad_oracle_deg": 13.14,
+   "as_published": 1.91,
+   "matched_photons": 2.71,
+   "matched_and_noisy_reference": 3.92
+  },
+  {
+   "total_ph": 20000,
+   "sad_oracle_deg": 6.3,
+   "as_published": 0.68,
+   "matched_photons": 0.94,
+   "matched_and_noisy_reference": 1.43
+  }
+ ]
+}

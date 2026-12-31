@@ -1,0 +1,128 @@
+[
+ {
+  "cell": [
+   40.0,
+   35.0,
+   30.0
+  ],
+  "atoms_per_cell": 1952,
+  "prim": [
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0025
+   },
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0025
+   },
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0025
+   }
+  ],
+  "o2": [
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0018
+   },
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0018
+   },
+   {
+    "cc": 0.0,
+    "wmpe_deg": 180.0,
+    "coverage": 0.0018
+   }
+  ]
+ },
+ {
+  "cell": [
+   60.0,
+   50.0,
+   40.0
+  ],
+  "atoms_per_cell": 1952,
+  "prim": [
+   {
+    "cc": 1.0,
+    "wmpe_deg": 0.0004241,
+    "coverage": 0.0014
+   },
+   {
+    "cc": 1.0,
+    "wmpe_deg": 0.0004516,
+    "coverage": 0.0014
+   },
+   {
+    "cc": 0.9862,
+    "wmpe_deg": 8.041,
+    "coverage": 0.0014
+   }
+  ],
+  "o2": [
+   {
+    "cc": 1.0,
+    "wmpe_deg": 0.2892,
+    "coverage": 0.0014
+   },
+   {
+    "cc": 0.6902,
+    "wmpe_deg": 45.2,
+    "coverage": 0.0014
+   },
+   {
+    "cc": 0.9981,
+    "wmpe_deg": 2.713,
+    "coverage": 0.0017
+   }
+  ]
+ },
+ {
+  "cell": [
+   80.0,
+   70.0,
+   55.0
+  ],
+  "atoms_per_cell": 1952,
+  "prim": [
+   {
+    "cc": 1.0,
+    "wmpe_deg": 5.148e-05,
+    "coverage": 0.4525
+   },
+   {
+    "cc": 1.0,
+    "wmpe_deg": 4.783e-05,
+    "coverage": 0.4525
+   },
+   {
+    "cc": 0.02,
+    "wmpe_deg": 87.8,
+    "coverage": 0.4525
+   }
+  ],
+  "o2": [
+   {
+    "cc": 1.0,
+    "wmpe_deg": 4.685e-05,
+    "coverage": 0.2596
+   },
+   {
+    "cc": 1.0,
+    "wmpe_deg": 5.384e-05,
+    "coverage": 0.2596
+   },
+   {
+    "cc": 1.0,
+    "wmpe_deg": 6.612e-05,
+    "coverage": 0.2596
+   }
+  ]
+ }
+]

@@ -1,0 +1,42 @@
+{
+ "gap_or_gap_error_0um": {
+  "cc": 1.0,
+  "wmpe_deg": 6.453e-07,
+  "coverage": 0.9857
+ },
+ "gap_or_gap_error_0.5um": {
+  "cc": 0.9562,
+  "wmpe_deg": 13.27,
+  "coverage": 0.9857
+ },
+ "gap_or_gap_error_1um": {
+  "cc": 0.6259,
+  "wmpe_deg": 46.65,
+  "coverage": 0.9857
+ },
+ "gap_or_gap_error_2um": {
+  "cc": 0.0761,
+  "wmpe_deg": 86.04,
+  "coverage": 0.9857
+ },
+ "gap_or_gap_error_5um": {
+  "cc": 0.0513,
+  "wmpe_deg": 87.92,
+  "coverage": 0.9857
+ },
+ "gap_or_gap_error_25um": {
+  "cc": 0.0654,
+  "wmpe_deg": 88.06,
+  "coverage": 0.9857
+ },
+ "crystal_depth_5um_perfect_gap_correction": {
+  "cc": 0.6701,
+  "wmpe_deg": 34.37,
+  "coverage": 0.9857
+ },
+ "crystal_depth_10um_perfect_gap_correction": {
+  "cc": 0.0948,
+  "wmpe_deg": 87.41,
+  "coverage": 0.9857
+ }
+}

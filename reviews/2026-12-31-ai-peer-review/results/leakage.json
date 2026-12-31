@@ -1,0 +1,37 @@
+{
+ "none": {
+  "cc": 0.9945,
+  "wmpe_deg": 1.565,
+  "coverage": 0.9857
+ },
+ "amp_0.05_incoherent": {
+  "cc": 0.9938,
+  "wmpe_deg": 1.645,
+  "coverage": 0.9857
+ },
+ "amp_0.05_coherent": {
+  "cc": 0.9867,
+  "wmpe_deg": 3.234,
+  "coverage": 0.9857
+ },
+ "amp_0.10_incoherent": {
+  "cc": 0.9957,
+  "wmpe_deg": 1.75,
+  "coverage": 0.9857
+ },
+ "amp_0.10_coherent": {
+  "cc": 0.9511,
+  "wmpe_deg": 6.874,
+  "coverage": 0.9857
+ },
+ "amp_0.33_incoherent": {
+  "cc": 0.9769,
+  "wmpe_deg": 6.537,
+  "coverage": 0.9857
+ },
+ "amp_0.33_coherent": {
+  "cc": 0.324,
+  "wmpe_deg": 65.7,
+  "coverage": 0.9857
+ }
+}

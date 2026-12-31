@@ -1,0 +1,21 @@
+{
+ "n96_five_seeds_deg": [
+  3.026,
+  4.891,
+  4.549,
+  2.907,
+  3.119
+ ],
+ "n1000_three_seeds_deg": [
+  3.371,
+  3.284,
+  3.382
+ ],
+ "achieved_at_300ph_deg": [
+  7.707,
+  6.676,
+  6.626
+ ],
+ "ratio": 2.09,
+ "photon_inefficiency_ratio_squared": 4.38
+}

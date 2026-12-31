@@ -1,0 +1,50 @@
+[
+ {
+  "target": "lysozyme c",
+  "d_A": 38,
+  "bandwidth": 0.1,
+  "dkz_rad_per_um": 0.7707,
+  "approx_pi_dlam_over_d2": 0.7707,
+  "band_edge_phase_rad_z25um": 19.27,
+  "band_edge_phase_rad_z50um": 38.54,
+  "band_edge_phase_rad_z100um": 77.07,
+  "band_edge_visibility_L10um": 0.17,
+  "band_edge_visibility_L25um": 0.022
+ },
+ {
+  "target": "lysozyme a",
+  "d_A": 79,
+  "bandwidth": 0.1,
+  "dkz_rad_per_um": 0.1783,
+  "approx_pi_dlam_over_d2": 0.1783,
+  "band_edge_phase_rad_z25um": 4.46,
+  "band_edge_phase_rad_z50um": 8.92,
+  "band_edge_phase_rad_z100um": 17.83,
+  "band_edge_visibility_L10um": 0.873,
+  "band_edge_visibility_L25um": 0.355
+ },
+ {
+  "target": "membrane protein",
+  "d_A": 150,
+  "bandwidth": 0.08,
+  "dkz_rad_per_um": 0.0396,
+  "approx_pi_dlam_over_d2": 0.0396,
+  "band_edge_phase_rad_z25um": 0.99,
+  "band_edge_phase_rad_z50um": 1.98,
+  "band_edge_phase_rad_z100um": 3.96,
+  "band_edge_visibility_L10um": 0.993,
+  "band_edge_visibility_L25um": 0.96
+ },
+ {
+  "target": "virus",
+  "d_A": 300,
+  "bandwidth": 0.03,
+  "dkz_rad_per_um": 0.0037,
+  "approx_pi_dlam_over_d2": 0.0037,
+  "band_edge_phase_rad_z25um": 0.09,
+  "band_edge_phase_rad_z50um": 0.19,
+  "band_edge_phase_rad_z100um": 0.37,
+  "band_edge_visibility_L10um": 1.0,
+  "band_edge_visibility_L25um": 1.0
+ }
+]
